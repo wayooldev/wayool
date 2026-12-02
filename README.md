@@ -13,7 +13,7 @@ Founders and teams who need a compact engineering partner for production-ready w
 ## FAQ
 
 ### What does Wayool build?
-Next.js web apps, React Native / Expo mobile apps, and studio sites with SEO, PWA, and deployment on Vercel.
+Vite + React web apps, React Native / Expo mobile apps, and studio sites with SEO, PWA, and deployment on Vercel.
 
 ### Where can I see shipped apps?
 The homepage showcases Luz Parroquial, Live Countdown for Fortnite Fans, and other studio projects with live links.
@@ -23,45 +23,29 @@ Email support@wayool.com or use the site contact paths in the footer.
 
 ---
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
 ## Getting Started
 
-First, run the development server:
+Requires [Bun](https://bun.sh) (`packageManager` is pinned in `package.json`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | What it does |
+|--------|----------------|
+| `bun run dev` | Vite dev server |
+| `bun run build` | Typecheck + production build + SEO prerender |
+| `bun run preview` | Serve `dist/` locally |
+| `bun run lint` | ESLint on `src` and `api` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Copy `.env.example` → `.env.local` and set `VITE_SITE_URL` / `VITE_SENTRY_DSN` as needed.
 
 ## Production practices
 
-- **Core Web Vitals (RUM):** `@sentry/nextjs` with `browserTracingIntegration` — set `SENTRY_DSN` in `.env.local` (see `.env.example`). View Web Vitals in Sentry Performance.
-- **Lab:** Lighthouse CI on PRs (`.github/workflows/lighthouse.yml`).
+- **Core Web Vitals (RUM):** `@sentry/react` with `browserTracingIntegration` — set `VITE_SENTRY_DSN` in `.env.local`.
+- **Lab:** Lighthouse CI on PRs (`.github/workflows/lighthouse.yml`) via Bun + Vite preview.
 - Dev probe: `GET /api/debug/sentry` (disabled when `VERCEL_ENV=production`).
+- APK download: `GET /api/downloads/luz-parroquial` (Vercel Blob; server-only token).

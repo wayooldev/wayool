@@ -67,8 +67,48 @@ await writeResized("apple-touch-icon.png", 180);
 await writeResized("icon-192.png", 192);
 await writeResized("icon-512.png", 512);
 
+const favicon16 = readFileSync(join(iconsDir, "favicon-16.png"));
 const favicon32 = readFileSync(join(iconsDir, "favicon-32.png"));
-writeFileSync(join(root, "public", "favicon.ico"), favicon32);
+
+/** Pack PNG payloads into a real ICO container (PNG-in-ICO). */
+function pngsToIco(pngBuffers) {
+  const count = pngBuffers.length;
+  const headerSize = 6 + count * 16;
+  let offset = headerSize;
+  const entries = [];
+
+  for (const png of pngBuffers) {
+    // Read IHDR width/height (bytes 16-23 of PNG)
+    const width = png[16] === 0 && png[17] === 0 && png[18] === 0 && png[19] === 0 ? 256 : png[19];
+    const height = png[20] === 0 && png[21] === 0 && png[22] === 0 && png[23] === 0 ? 256 : png[23];
+    entries.push({ width: width >= 256 ? 0 : width, height: height >= 256 ? 0 : height, png, offset });
+    offset += png.length;
+  }
+
+  const out = Buffer.alloc(offset);
+  out.writeUInt16LE(0, 0); // reserved
+  out.writeUInt16LE(1, 2); // type = icon
+  out.writeUInt16LE(count, 4);
+
+  for (let i = 0; i < count; i++) {
+    const e = entries[i];
+    const entryOffset = 6 + i * 16;
+    out.writeUInt8(e.width, entryOffset);
+    out.writeUInt8(e.height, entryOffset + 1);
+    out.writeUInt8(0, entryOffset + 2); // color palette
+    out.writeUInt8(0, entryOffset + 3); // reserved
+    out.writeUInt16LE(1, entryOffset + 4); // color planes
+    out.writeUInt16LE(32, entryOffset + 6); // bits per pixel
+    out.writeUInt32LE(e.png.length, entryOffset + 8);
+    out.writeUInt32LE(e.offset, entryOffset + 12);
+    e.png.copy(out, e.offset);
+  }
+
+  return out;
+}
+
+const faviconIco = pngsToIco([favicon16, favicon32]);
+writeFileSync(join(root, "public", "favicon.ico"), faviconIco);
 writeFileSync(join(iconsDir, "favicon.png"), favicon32);
 
 for (const size of [192, 512]) {

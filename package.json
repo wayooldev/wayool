@@ -2,32 +2,41 @@
   "name": "wayool",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "node scripts/generate-pwa-icons.mjs && node --max-old-space-size=8192 node_modules/next/dist/bin/next dev",
-    "build": "node scripts/generate-pwa-icons.mjs && next build",
-    "start": "next start",
-    "lint": "next lint"
+    "predev": "bun scripts/generate-pwa-icons.mjs && bun scripts/generate-seo-files.mjs",
+    "dev": "vite",
+    "prebuild": "bun scripts/generate-pwa-icons.mjs && bun scripts/generate-seo-files.mjs",
+    "build": "tsc --noEmit && vite build && bun scripts/prerender-meta.mjs",
+    "preview": "vite preview",
+    "start": "vite preview --host",
+    "lint": "eslint src api --ext .ts,.tsx"
   },
   "dependencies": {
-    "@sentry/nextjs": "^10.57.0",
-    "@serwist/next": "^9.5.11",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/source-sans-3": "^5.3.1",
+    "@sentry/react": "^10.57.0",
     "@vercel/blob": "^2.4.0",
     "framer-motion": "^11.18.2",
     "lucide-react": "^0.475.0",
-    "next": "14.2.35",
-    "react": "^18",
-    "react-dom": "^18"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-helmet-async": "^2.0.5",
+    "react-router-dom": "^7.9.4"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.35",
-    "postcss": "^8",
-    "serwist": "^9.5.11",
+    "@sentry/vite-plugin": "^4.3.0",
+    "@types/node": "^20.19.0",
+    "@types/react": "^18.3.23",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^5.0.4",
+    "eslint": "^8.57.1",
+    "postcss": "^8.5.6",
     "sharp": "^0.34.5",
-    "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.9",
+    "vite-plugin-pwa": "^1.0.3"
   }
 }

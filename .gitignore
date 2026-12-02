@@ -9,7 +9,12 @@
 # testing
 /coverage
 
-# next.js
+# vite / build
+/dist
+/.vite
+/dev-dist
+
+# legacy next caches (safe to ignore if residual)
 /.next/
 /out/
 
@@ -24,6 +29,7 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+bun-debug.log*
 
 # local env files
 .env*.local
@@ -31,12 +37,14 @@ yarn-error.log*
 # vercel
 .vercel
 
-# Serwist
+# PWA / workbox generated
 public/sw*
 public/swe-worker*
+dev-dist
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
+# playwright
+.playwright-mcp/

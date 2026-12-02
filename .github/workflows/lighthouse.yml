@@ -14,28 +14,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "20"
-          cache: npm
+          bun-version: "1.4.5"
 
-      - run: npm ci
+      - name: Install
+        run: bun install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: bun run build
         env:
-          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          VITE_SITE_URL: http://localhost:3000
 
-      - name: Start production server
-        run: npm run start &
+      - name: Start preview server
+        run: bun run preview --host 127.0.0.1 --port 3000 &
 
-      - name: Wait for Next.js
+      - name: Wait for Vite preview
         run: |
           for i in $(seq 1 30); do
-            curl -sf http://localhost:3000 > /dev/null && echo "Ready after ${i}s" && exit 0
+            curl -sf http://127.0.0.1:3000 > /dev/null && echo "Ready after ${i}s" && exit 0
             sleep 1
           done
-          echo "::error::Next.js did not become ready in 30s" && exit 1
+          echo "::error::Vite preview did not become ready in 30s" && exit 1
 
       - name: Lighthouse CI
         uses: treosh/lighthouse-ci-action@v12
